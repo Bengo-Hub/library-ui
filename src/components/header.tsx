@@ -38,9 +38,11 @@ function displayName(user: { fullName?: string; name?: string; email?: string } 
 
 interface HeaderProps {
   onMenuClick?: () => void;
+  /** Id of the sidebar the menu button opens (aria-controls). */
+  menuControls?: string;
 }
 
-export function Header({ onMenuClick }: HeaderProps) {
+export function Header({ onMenuClick, menuControls }: HeaderProps) {
   const params = useParams();
   const router = useRouter();
   const orgSlug = (params?.orgSlug as string) || 'codevertex';
@@ -89,8 +91,9 @@ export function Header({ onMenuClick }: HeaderProps) {
         <button
           type="button"
           onClick={onMenuClick}
-          className="md:hidden p-2 rounded-xl hover:bg-accent transition-colors"
+          className="lg:hidden p-2 rounded-xl hover:bg-accent transition-colors"
           aria-label="Open menu"
+          aria-controls={menuControls}
         >
           <Menu className="h-5 w-5 text-muted-foreground" />
         </button>
