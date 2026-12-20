@@ -15,6 +15,9 @@ import { BranchFilter } from './branch-filter';
 import Link from 'next/link';
 import { useRouter, useParams } from 'next/navigation';
 
+const AUTH_API_URL =
+  process.env.NEXT_PUBLIC_AUTH_API_URL || process.env.NEXT_PUBLIC_SSO_URL || 'https://sso.codevertexafrica.com';
+
 const SERVICE_URLS: Partial<Record<ServiceKey, string>> = {
   pos: process.env.NEXT_PUBLIC_POS_UI_URL ?? 'https://pos.codevertexafrica.com',
   treasury: process.env.NEXT_PUBLIC_TREASURY_UI_URL ?? 'https://books.codevertexafrica.com',
@@ -49,6 +52,7 @@ export function Header({ onMenuClick, menuControls }: HeaderProps) {
   const user = useAuthStore((state) => state.user);
   const session = useAuthStore((state) => state.session);
   const logout = useAuthStore((state) => state.logout);
+  const redirectToSSO = useAuthStore((state) => state.redirectToSSO);
   const { getServiceTitle } = useBranding();
   const { can } = usePermissions();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -163,6 +167,16 @@ export function Header({ onMenuClick, menuControls }: HeaderProps) {
               onSignOut={() => {
                 setProfileOpen(false);
                 void logout();
+              }}
+              // Listed only when two or more of the person's organisations use the library app and they
+              // own or administer them; switching signs in again for that organisation.
+              orgSwitcher={{
+                authApiBase: AUTH_API_URL,
+                getAccessToken: () => useAuthStore.getState().session?.accessToken,
+                service: 'library',
+                currentSlug: orgSlug,
+                userKey: (user as any)?.id ?? user?.email ?? null,
+                onSwitch: (slug: string) => void redirectToSSO(slug, `/${slug}`),
               }}
             >
               <div className="flex flex-col gap-3">
